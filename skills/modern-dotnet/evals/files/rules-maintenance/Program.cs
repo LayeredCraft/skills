@@ -18,4 +18,4 @@ app.MapPost("/rules", (CreateRuleRequest request) =>
 
 app.Run();
 
-public sealed record CreateRuleRequest([property: Required] string? Name);
+public sealed record CreateRuleRequest([property: Required, StringLength(80)] string? Name);

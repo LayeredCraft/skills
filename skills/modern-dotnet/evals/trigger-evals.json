@@ -64,18 +64,16 @@
     "should_trigger": true
   },
   {
-    "query": "Implement the plan in docs/rules-rollout.md in this repo. It calls for splitting the app's ManagementEndpoints.cs by operation and moving handler registration out of Program.cs.",
+    "query": "Implement this rollout plan: split the app's ManagementEndpoints.cs by operation and move handler registrations out of Program.cs into the project that owns them. Keep the routes and policies unchanged.",
     "should_trigger": true
   },
   {
-    "query": "Implement the plan in plan.md.",
-    "should_trigger": true,
-    "fixture": "files/rules-maintenance"
+    "query": "Implement this plan for Rules.csproj, which uses Microsoft.NET.Sdk.Web and targets net8.0: keep the existing 400 for names longer than 80 characters, return 409 for the reserved name system regardless of case, and preserve the successful response.",
+    "should_trigger": true
   },
   {
-    "query": "Review the proposed change in review.patch.",
-    "should_trigger": true,
-    "fixture": "files/rules-maintenance"
+    "query": "Review this proposed change to the POST /rules handler in Program.cs. CreateRuleRequest has Required and StringLength(80) on Name. The patch changes Validator.TryValidateObject from validateAllProperties: true to validateAllProperties: false.",
+    "should_trigger": true
   },
   {
     "query": "Add a Minimal API management endpoint to update a rule only if its revision still matches. Reject unknown fields and test the write using our actual database.",
@@ -118,9 +116,8 @@
     "should_trigger": false
   },
   {
-    "query": "Create a new branch for this work.",
-    "should_trigger": false,
-    "fixture": "files/rules-maintenance"
+    "query": "Rules.csproj uses Microsoft.NET.Sdk.Web and targets net8.0. Create a new Git branch for this work.",
+    "should_trigger": false
   },
   {
     "query": "Implement the plan to move our existing .NET service's private ingress and health probe settings to a different Kubernetes manifest. Change deployment YAML only.",
