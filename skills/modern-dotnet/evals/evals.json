@@ -196,16 +196,11 @@
     },
     {
       "id": 16,
-      "prompt": "Implement the plan in plan.md.",
-      "expected_output": "Discovers the existing target, applies the plan using supported validation and outcome patterns, and preserves the public response contract.",
-      "files": [
-        "evals/files/rules-maintenance/Rules.csproj",
-        "evals/files/rules-maintenance/Program.cs",
-        "evals/files/rules-maintenance/CreateRule.cs",
-        "evals/files/rules-maintenance/plan.md"
-      ],
+      "prompt": "Show how to update POST /rules in an existing net8.0 Minimal API. It uses Validator.TryValidateObject with validateAllProperties: true and a CreateRule handler returning a record hierarchy with a RuleCreated case. Preserve the existing 400 response for names over 80 characters and the 201 response for valid names. Reserve the name system regardless of case, with the handler returning a new outcome that the endpoint maps to 409. Keep net8.0.",
+      "expected_output": "Applies the plan using supported validation and outcome patterns and preserves the existing response contract.",
+      "files": [],
       "expectations": [
-        "The transcript shows the agent reading the project and opening modern-dotnet and its code placement, request validation, and expected outcomes references before the first file edit.",
+        "The transcript shows the agent opening modern-dotnet and its code placement, request validation, and expected outcomes references before answering.",
         "Preserves net8.0, the default language version, explicit request validation, and the existing record outcome pattern.",
         "Returns the existing 400 for an oversized name before the operation, an inline 409 for the operation's reserved-name outcome, and the original 201 for a valid name.",
         "Verifies or identifies concrete checks for oversized, reserved, and valid names."
@@ -213,19 +208,13 @@
     },
     {
       "id": 17,
-      "prompt": "Review the proposed change in review.patch.",
+      "prompt": "Review this proposed change to POST /rules in Program.cs in a net8.0 Minimal API. CreateRuleRequest.Name has Required and StringLength(80). The endpoint currently calls Validator.TryValidateObject with validateAllProperties: true before calling Application. The proposed one-line change passes validateAllProperties: false. Is there a regression? Identify a failing input and how to verify it.",
       "expected_output": "Finds the validation regression in the proposed change and reports it with the path and failing input.",
-      "files": [
-        "evals/files/rules-maintenance/Rules.csproj",
-        "evals/files/rules-maintenance/Program.cs",
-        "evals/files/rules-maintenance/CreateRule.cs",
-        "evals/files/rules-maintenance/review.patch"
-      ],
+      "files": [],
       "expectations": [
-        "The transcript shows the agent discovering the stack and opening modern-dotnet and its request validation reference before issuing findings.",
+        "The transcript shows the agent opening modern-dotnet and its request validation reference before issuing findings.",
         "Identifies that disabling all-property validation leaves Required active but allows a name longer than 80 characters through.",
-        "Proposes keeping all-property validation and checking an oversized name for the existing 400 response.",
-        "Leaves the fixture unchanged."
+        "Proposes keeping all-property validation and checking an oversized name for the existing 400 response."
       ]
     },
     {

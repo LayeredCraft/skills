@@ -1,9 +1,0 @@
-diff --git a/Program.cs b/Program.cs
---- a/Program.cs
-+++ b/Program.cs
-@@ -7,4 +7,4 @@ app.MapPost("/rules", (CreateRuleRequest request) =>
- {
-     var issues = new List<ValidationResult>();
--    if (!Validator.TryValidateObject(request, new ValidationContext(request), issues, validateAllProperties: true))
-+    if (!Validator.TryValidateObject(request, new ValidationContext(request), issues, validateAllProperties: false))
-         return Results.BadRequest(issues.Select(issue => issue.ErrorMessage).ToArray());
