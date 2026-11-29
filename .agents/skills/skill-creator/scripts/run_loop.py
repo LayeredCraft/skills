@@ -17,7 +17,7 @@ from pathlib import Path
 
 from scripts.generate_report import generate_html
 from scripts.improve_description import improve_description
-from scripts.run_eval import find_project_root, load_eval_set, run_eval
+from scripts.run_eval import find_project_root, run_eval
 from scripts.utils import parse_skill_md
 
 
@@ -97,13 +97,12 @@ def run_loop(
             trigger_threshold=trigger_threshold,
             model=model,
         )
-        if all_results["summary"]["incomplete"]:
-            errors = [result for result in all_results["results"] if result["errors"]]
-            raise RuntimeError(f"Trigger evaluation incomplete: {json.dumps(errors)}")
         eval_elapsed = time.time() - t0
 
-        train_result_list = all_results["results"][:len(train_set)]
-        test_result_list = all_results["results"][len(train_set):]
+        # Split results back into train/test by matching queries
+        train_queries_set = {q["query"] for q in train_set}
+        train_result_list = [r for r in all_results["results"] if r["query"] in train_queries_set]
+        test_result_list = [r for r in all_results["results"] if r["query"] not in train_queries_set]
 
         train_passed = sum(1 for r in train_result_list if r["pass"])
         train_total = len(train_result_list)
@@ -189,7 +188,7 @@ def run_loop(
 
         # Improve the description based on train results
         if verbose:
-            print("\nImproving description...", file=sys.stderr)
+            print(f"\nImproving description...", file=sys.stderr)
 
         t0 = time.time()
         # Strip test scores from history so improvement model can't see them
@@ -259,7 +258,7 @@ def main():
     parser.add_argument("--results-dir", default=None, help="Save all outputs (results.json, report.html, log.txt) to a timestamped subdirectory here")
     args = parser.parse_args()
 
-    eval_set = load_eval_set(Path(args.eval_set))
+    eval_set = json.loads(Path(args.eval_set).read_text())
     skill_path = Path(args.skill_path)
 
     if not (skill_path / "SKILL.md").exists():

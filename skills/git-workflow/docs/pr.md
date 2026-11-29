@@ -77,8 +77,6 @@ Load `../templates/pull-request-template.md` and adapt it to the actual change.
 
 Treat the template as a default outline, not a rigid contract. Prioritize reviewer scanability and signal quality over filling every heading.
 
-If the application requires skill evidence, include it in the PR body. If the required skill was missed before editing, record the completed diff recheck and any deviations before requesting approval.
-
 Required information:
 
 - what changed

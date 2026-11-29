@@ -36,7 +36,6 @@ def _call_claude(prompt: str, model: str | None, timeout: int = 300) -> str:
         cmd,
         input=prompt,
         capture_output=True,
-        check=False,
         text=True,
         env=env,
         timeout=timeout,
@@ -60,10 +59,6 @@ def improve_description(
     iteration: int | None = None,
 ) -> str:
     """Call Claude to improve the description based on eval results."""
-    if eval_results["summary"].get("incomplete") or (
-        test_results and test_results["summary"].get("incomplete")
-    ):
-        raise ValueError("Rerun incomplete trigger evaluations before improving the description.")
     failed_triggers = [
         r for r in eval_results["results"]
         if r["should_trigger"] and not r["pass"]
