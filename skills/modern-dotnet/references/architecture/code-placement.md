@@ -100,6 +100,7 @@ Adding SQS to a colocated `Shipping/CancelShipment.cs` creates two adapters and 
 
 - Keep a handler's orchestration, inputs, and output cases with the operation. Keep runtime request shapes and parsing with the adapter. Reuse a serializable application DTO as a public contract when that is its intended shape.
 - Keep feature-local helpers and shared policies near their callers. Give a reusable cross-area capability a named home such as `Pricing`. A service earns its place when it implements a cohesive policy or capability.
+- Endpoints and workers may call services directly for concerns they own, such as HTTP authorization or worker telemetry. Apply business rules shared across entry points through the Application handler so every caller gets the same checks.
 - Put a provider client with its integration. Use a small contract at a real dependency boundary. Avoid forwarding services, catch-all folders, and interfaces created solely to mock an operation.
 - Keep a shared domain type only when the meaning and ownership are actually shared. Similar fields alone are a poor reason to share a model.
 
