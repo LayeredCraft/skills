@@ -40,6 +40,10 @@
     "should_trigger": true
   },
   {
+    "query": "Split background jobs and queue consumers out of this ASP.NET Core API so they can deploy independently. Show what each executable should own and how they share application operations.",
+    "should_trigger": true
+  },
+  {
     "query": "Should we add repositories and MediatR to this EF Core app?",
     "should_trigger": true
   },
@@ -53,6 +57,34 @@
   },
   {
     "query": "How can our EF Core component tests share a Testcontainers database?",
+    "should_trigger": true
+  },
+  {
+    "query": "Pull main, create a new branch, and add live rule updates to our .NET worker. Requests should all see a consistent set of rules.",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement this rollout plan: split the app's ManagementEndpoints.cs by operation and move handler registrations out of Program.cs into the project that owns them. Keep the routes and policies unchanged.",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement this plan for Rules.csproj, which uses Microsoft.NET.Sdk.Web and targets net8.0: keep the existing 400 for names longer than 80 characters, return 409 for the reserved name system regardless of case, and preserve the successful response.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review this proposed change to the POST /rules handler in Program.cs. CreateRuleRequest has Required and StringLength(80) on Name. The patch changes Validator.TryValidateObject from validateAllProperties: true to validateAllProperties: false.",
+    "should_trigger": true
+  },
+  {
+    "query": "Add a Minimal API management endpoint to update a rule only if its revision still matches. Reject unknown fields and test the write using our actual database.",
+    "should_trigger": true
+  },
+  {
+    "query": "Our net11.0 worker reads a singleton rules snapshot. Keep serving the last valid rules when a refresh fails, and expose a readiness probe for startup.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review this .NET app's project references and add tests that fail if Application starts depending on the API or concrete database provider.",
     "should_trigger": true
   },
   {
@@ -77,6 +109,22 @@
   },
   {
     "query": "Commit the changes on my current branch and push them.",
+    "should_trigger": false
+  },
+  {
+    "query": "The checkout is a C# service. Pull the latest main and create a new branch for me.",
+    "should_trigger": false
+  },
+  {
+    "query": "Rules.csproj uses Microsoft.NET.Sdk.Web and targets net8.0. Create a new Git branch for this work.",
+    "should_trigger": false
+  },
+  {
+    "query": "Implement the plan to move our existing .NET service's private ingress and health probe settings to a different Kubernetes manifest. Change deployment YAML only.",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain the C# 15 union declaration syntax and the default language version for net11.0.",
     "should_trigger": false
   }
 ]

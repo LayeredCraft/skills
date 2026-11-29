@@ -6,6 +6,7 @@
 
 - [Keep HTTP at the endpoint](#keep-http-at-the-endpoint)
 - [Place validation and authorization](#place-validation-and-authorization)
+- [Expose private routes and health probes](#expose-private-routes-and-health-probes)
 - [Map HTTP responses consistently](#map-http-responses-consistently)
 - [Example of a small read endpoint](#example-of-a-small-read-endpoint)
 - [Example of a write endpoint](#example-of-a-write-endpoint)
@@ -27,9 +28,17 @@ Use `MapGet`, `MapPost`, and the other Minimal API route methods for new endpoin
 | Application             | Enforce access rules that apply to the operation across entry points. Use only the trusted identity or scope values the operation needs. |
 | Domain                  | Enforce rules about the object's state and allowed transitions.                                                                          |
 
+For request shape checks, use [built-in Minimal API validation](request-validation.md). For checks that need business state, pass validated input to Application and map the result back to HTTP.
+
 Use `RequireAuthorization` on an endpoint or route group for route-level access. When an HTTP-specific policy depends on the resource, call `IAuthorizationService.AuthorizeAsync` from the endpoint or an endpoint filter with the authenticated principal and the resource data the policy needs. Complete the check before invoking the write. [ASP.NET Core resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resource-based).
 
 For example, if tenant isolation applies to both HTTP and a listener, pass an authorized tenant ID to Application and include it in the shipment lookup. Derive it from authenticated identity or a trusted integration's access rules. Treat tenant IDs from request and message bodies as requested scope and verify them before use. Return the same missing case for an absent shipment and a shipment the caller must not discover. Use a forbidden case if the caller can see the shipment and lacks permission to cancel it. The domain still decides whether the shipment state allows cancellation.
+
+## Expose private routes and health probes
+
+Put management operations in a named route group, such as `/management`, and apply a named authorization policy for the service or operator identity. Use the deployment's private ingress or network controls to restrict reachability. Keep management routes out of the public ingress and verify access from authorized and unauthorized paths. `RequireHost` matches a request header. Use actual ingress or listener configuration for network isolation. [ASP.NET Core health check routing](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-11.0#use-health-checks-routing).
+
+Use `AddHealthChecks` and `MapHealthChecks` for platform probes. Keep liveness cheap and independent of external services. Use readiness for startup state, such as whether the first valid rule snapshot has loaded, and dependencies that prevent the instance from serving traffic. Select readiness checks by tag and make dependency checks bounded. Keep probe responses small and free of secrets or exception details. Expose probe routes only where the platform needs them. Test that startup and an unavailable dependency affect readiness without making a healthy process fail liveness. [ASP.NET Core readiness and liveness](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-11.0#separate-readiness-and-liveness-probes).
 
 ## Map HTTP responses consistently
 
@@ -104,7 +113,7 @@ When the operation has a second entry point, put each adapter in its own file. F
 
 ```text
 Api/Shipping/CancelShipmentEndpoint.cs
-Listener/Shipping/CancelShipmentListener.cs
+Worker/Shipping/CancelShipmentListener.cs
 Application/Shipping/CancelShipment.cs
 Application/Shipping/IShippingDbContext.cs
 Domain/Shipping/Shipment.cs
@@ -212,10 +221,10 @@ modelBuilder.Entity<Shipment>().Property(x => x.Version).IsConcurrencyToken();
 
 ## Register and evolve the operation
 
-Keep the web builder choice, middleware order, and top-level endpoint group mappings visible in `Program.cs`. Group registrations and route mappings by business area as they grow. Keep route details and handlers with their features. See [registration by project](../implementation/configuration-and-options.md#registration-by-project) for explicit DI in a layered app.
+Keep the web builder choice, middleware order, and top-level endpoint group mappings visible in `Program.cs`. Group registrations and route mappings by business area as they grow. In a group with several operations, keep the common prefix, policy, and mapping calls in the group file. Put each route's mapping, request DTO, and HTTP result mapping in its own operation file. See [registration by project](../implementation/configuration-and-options.md#registration-by-project) for explicit DI in a layered app.
 
 ```csharp
-// Program.cs, after registering the context and the ShippingWrite policy
+// Program.cs in a small single-project app, after registering the context and policy
 builder.Services.AddScoped<GetShipment.Handler>();
 builder.Services.AddScoped<CancelShipment>();
 
@@ -243,4 +252,4 @@ Use the existing pipeline as the transaction owner when it already holds that re
 
 ## Verify HTTP behavior
 
-Match expected outcomes inline next to the handler call. Use the host's error handling for unexpected failures and avoid returning technical details to clients. Use a component test for the route, authorization, and response contract. Use the production database engine for the query when practical. [ASP.NET Core Minimal API responses](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0).
+Match expected outcomes inline next to the handler call. Use the host's error handling for unexpected failures and avoid returning technical details to clients. Exercise routing, authorization, and the response contract through the host. For writes that depend on persistence, [test the HTTP route with the production provider](../implementation/testing.md#verify-http-writes-with-the-real-provider).

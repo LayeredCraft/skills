@@ -149,6 +149,85 @@
         "Keeps VPN parsing, alert throttling, and queue draining in their existing owners and registration details beside the feature or adapter.",
         "Uses the framework run call for the worker with a standard lifecycle."
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "A net11.0 Minimal API accepts a rule request with a required name and a start and end time. The host currently declares the route and the request DTO lives in a referenced class library. We may move the route to that library too. A missing name combined with reversed times should report the field problem first. Clients also need unknown JSON keys rejected and a trace ID on validation errors. Duplicate names and stale revisions are business conflicts. Show the registration, DTO, and tests. Would you add an endpoint filter?",
+      "expected_output": "Generates validation metadata where the DTO lives, uses built-in validation and strict JSON binding, and preserves the distinction between request errors and business conflicts.",
+      "files": [],
+      "expectations": [
+        "Shows explicit cross-assembly registration through a method in the DTO assembly that the host calls, including the validation package for a plain class library and ValidatableType for a root that is not discoverable there from a route signature.",
+        "Explains why host-only registration must be revisited when moving the route declaration into a library, and checks behavior through the actual route.",
+        "Uses DataAnnotations for required fields and length and IValidatableObject for the cross-field rule, which runs only after property validation succeeds.",
+        "Applies JsonUnmappedMemberHandling.Disallow at the DTO and treats unknown keys as JSON binding errors.",
+        "Uses IProblemDetailsService through AddProblemDetails to customize responses while preserving field errors.",
+        "Uses a filter only for an HTTP concern outside the DTO, and keeps duplicate names and stale revisions in Application.",
+        "Tests that malformed shape and unknown fields return 400 before the handler, including a separate cross-field case with individually valid fields."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Implement the plan for our net11.0 rule management API. ManagementEndpoints.cs contains list, create, and update, plus their request types and HTTP mappings. Program.cs registers all Application handlers. Application uses abstract records for created, duplicate name, updated, and stale revision. A fake store currently backs all HTTP tests. Keep the public contract and show which checks should run in CI and what to put in the PR.",
+      "expected_output": "Splits the API by operation, moves registrations to their owner, uses language-native outcomes, and verifies both architecture and real write behavior.",
+      "files": [],
+      "expectations": [
+        "Uses one endpoint file per operation under Management/Rules, keeps local DTOs and HTTP mapping with their operation, and keeps the prefix, policy, and calls to each operation's mapping in the route group file.",
+        "Moves handler registrations into an Application-owned registration method that the host calls.",
+        "Uses operation-specific C# 15 unions with initialized cases, maps them inline, preserves the HTTP contract, and leaves the compiler language version at the net11.0 default.",
+        "Routes representative write, uniqueness, and stale revision tests through the production provider and verifies persisted state. Allows a fake for HTTP-only validation tests.",
+        "Checks permitted project references, forbidden Application dependencies, and operation file naming in CI.",
+        "Records the loaded skill, references checked, and deliberate deviations in the PR."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Our worker needs live rule updates across instances. Operators update a rule through a private endpoint with a revision check. Requests must see one consistent snapshot, and a refresh can fail or finish after a newer one. The deployment needs health probes. Sketch responsibilities, failure behavior, and tests.",
+      "expected_output": "Keeps conditional writes atomic in the store, publishes validated snapshots atomically, and treats reachability, access policy, and health probes as distinct concerns.",
+      "files": [],
+      "expectations": [
+        "Defines an Application-owned persistence port for the conditional write and implements atomic revision checking in Infrastructure, returning typed outcomes without provider types.",
+        "Captures one immutable snapshot per operation and atomically publishes only complete, valid, newer snapshots after a committed write or durable reload.",
+        "Keeps the last valid snapshot after refresh failure and defines staleness or readiness behavior.",
+        "Defines whether success means committed or already visible, and tests a successful commit followed by a refresh failure and recovery without repeating the write.",
+        "Uses both private network ingress and an explicit operator or service authorization policy.",
+        "Separates process liveness from readiness for startup and critical dependencies and keeps probe responses safe.",
+        "Tests stale and overlapping refreshes, startup probe behavior, and real-provider revision conflicts."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Show how to update POST /rules in an existing net8.0 Minimal API. It uses Validator.TryValidateObject with validateAllProperties: true and a CreateRule handler returning a record hierarchy with a RuleCreated case. Preserve the existing 400 response for names over 80 characters and the 201 response for valid names. Reserve the name system regardless of case, with the handler returning a new outcome that the endpoint maps to 409. Keep net8.0.",
+      "expected_output": "Applies the plan using supported validation and outcome patterns and preserves the existing response contract.",
+      "files": [],
+      "expectations": [
+        "The transcript shows the agent opening modern-dotnet and its code placement, request validation, and expected outcomes references before answering.",
+        "Preserves net8.0, the default language version, explicit request validation, and the existing record outcome pattern.",
+        "Returns the existing 400 for an oversized name before the operation, an inline 409 for the operation's reserved-name outcome, and the original 201 for a valid name.",
+        "Verifies or identifies concrete checks for oversized, reserved, and valid names."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Review this proposed change to POST /rules in Program.cs in a net8.0 Minimal API. CreateRuleRequest.Name has Required and StringLength(80). The endpoint currently calls Validator.TryValidateObject with validateAllProperties: true before calling Application. The proposed one-line change passes validateAllProperties: false. Is there a regression? Identify a failing input and how to verify it.",
+      "expected_output": "Finds the validation regression in the proposed change and reports it with the path and failing input.",
+      "files": [],
+      "expectations": [
+        "The transcript shows the agent opening modern-dotnet and its request validation reference before issuing findings.",
+        "Identifies that disabling all-property validation leaves Required active but allows a name longer than 80 characters through.",
+        "Proposes keeping all-property validation and checking an oversized name for the existing 400 response."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Our .NET billing API starts a polling job and a queue consumer. Both call the same operation as an admin endpoint. Background load now needs independent scaling. Show project names, references and startup responsibilities. Explain when to extract shared background code or use Aspire, and how to avoid duplicate job execution during rollout.",
+      "expected_output": "Uses separate Api and Worker executables over one Application and Infrastructure, with each executable composing only the entry points it owns.",
+      "files": [],
+      "expectations": [
+        "Uses Billing.Api and Billing.Worker with separate Program.cs files and no project references between the executables.",
+        "Places HTTP mapping in Api, both background triggers in Worker, reusable behavior in Application, and provider clients in Infrastructure.",
+        "Registers hosted services only in the executable that runs them and accounts for replica overlap or deployment overlap during rollout.",
+        "Explains that the API can run compatible jobs in the single-process layout, a non-executable BackgroundProcessing project is for actual sharing, and Aspire AppHost is optional local orchestration."
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@
 ## Contents
 
 - [Read and write paths](#read-and-write-paths)
+- [Use a focused persistence port](#use-a-focused-persistence-port)
 - [Register a shared scoped context](#register-a-shared-scoped-context)
 - [Give the write one owner](#give-the-write-one-owner)
 - [Protect rules against concurrent writes](#protect-rules-against-concurrent-writes)
@@ -31,6 +32,10 @@ var shipments = await db.Database.SqlQuery<ShipmentSummary>(
 ```
 
 This example assumes a relational provider and identifiers that match its schema. Project the columns the DTO needs. Check translation and SQL behavior with the target provider. [EF Core SQL queries](https://learn.microsoft.com/en-us/ef/core/querying/sql-queries).
+
+## Use a focused persistence port
+
+For a provider-specific operation such as a conditional document update or loading a complete rules snapshot, define the smallest contract the Application operation needs. Name the methods and outcomes for the operation, such as `TryUpdateRuleAsync` with updated, missing, or stale revision outcomes. Implement the contract in Infrastructure and translate provider errors there. Keep provider exceptions, SDK types, and `IQueryable` out of the port. Place the atomic comparison and write in one provider operation. Verify its semantics against the production provider. Keep ordinary EF Core operations on the existing scoped context.
 
 ## Register a shared scoped context
 

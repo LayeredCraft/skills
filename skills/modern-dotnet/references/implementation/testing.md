@@ -5,6 +5,7 @@
 ## Contents
 
 - [Choose what to exercise](#choose-what-to-exercise)
+- [Verify HTTP writes with the real provider](#verify-http-writes-with-the-real-provider)
 - [Share fixtures and isolate data](#share-fixtures-and-isolate-data)
 - [Test a write race](#test-a-write-race)
 
@@ -19,6 +20,12 @@ Favor tests that exercise the operation through real dependencies. Use focused u
 | Binding, authorization, inline outcome mapping, or response shape               | HTTP component or integration test          |
 | Delivery settlement, duplicate handling, ordering, or retry behavior            | Listener and broker integration             |
 | Event source mapping, runtime permissions, or deployed trigger behavior         | Deployed integration test                   |
+
+## Verify HTTP writes with the real provider
+
+Run persistence-sensitive write tests through the real route, handler, and production database engine or service. Exercise a successful write, a duplicate that hits the real uniqueness constraint, and a stale revision or competing write. Assert the HTTP status and response contract, then check persisted state with a fresh scope. Handler-level tests can cover more provider edge cases. A fake is fine for HTTP-only tests that prove binding, authorization, and invalid input short-circuiting.
+
+Test missing fields, unknown JSON properties on strict DTOs, and a cross-field failure with otherwise valid fields. Assert `400` and verify the handler did not run. Exercise invalid property input together with a cross-field violation when the API depends on validation ordering. Send valid input as a control to catch a route that rejects every request.
 
 ## Share fixtures and isolate data
 
