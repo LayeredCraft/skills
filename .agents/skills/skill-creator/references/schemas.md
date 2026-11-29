@@ -37,6 +37,14 @@ Defines the evals for a skill. Located at `evals/evals.json` within the skill di
 
 ______________________________________________________________________
 
+## trigger-evals.json
+
+Each entry has a `query` and a boolean `should_trigger`. An optional `fixture` names a directory relative to the eval file. The runner copies that directory into a fresh workspace for each attempt. Use a fixture when a request depends on context such as a project file or an existing plan. A fixture should contain representative inputs without the skill installed, because the runner provides the candidate description.
+
+A query with a timeout or CLI error is incomplete. Its `errors` list includes the run number, failure type, and message. Completed attempts contribute to the trigger rate. Incomplete queries carry a null `pass` value, and the description improvement loop rejects an incomplete evaluation.
+
+______________________________________________________________________
+
 ## history.json
 
 Tracks version progression in Improve mode. Located at workspace root.
