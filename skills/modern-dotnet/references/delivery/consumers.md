@@ -15,11 +15,11 @@
 
 A queue handler, topic subscription, stream consumer, or Lambda is an entry point. Keep its event envelope, deserialization, correlation, acknowledgement, retry behavior, and host-specific types at the adapter. Map to application input. Call the handler directly in new designs and use an existing application pipeline when it owns required validation or transactions.
 
-When HTTP and a listener share an operation, use separate adapter files and put the shared handler in Application. For example, `Api/Shipping/ShipOrderEndpoint.cs` and `Listener/Shipping/ShipOrderListener.cs` can both call `Application/Shipping/ShipOrder.cs`. Each maps its own contract. Compare behavior before sharing a handler. Accepting an order and starting fulfillment are different operations even if their inputs look alike.
+When HTTP and a listener share an operation, use separate adapter files and put the shared handler in Application. With separate executables, `Api/Shipping/ShipOrderEndpoint.cs` and `Worker/Shipping/ShipOrderListener.cs` can both call `Application/Shipping/ShipOrder.cs`. Each maps its own contract. Compare behavior before sharing a handler. Accepting an order and starting fulfillment are different operations even if their inputs look alike. [Entry-point projects](../architecture/code-placement.md#name-entry-point-projects).
 
 ## Example of a shared cancellation handler
 
-`Listener/Shipping/CancelShipmentListener.cs` calls the same `CancelShipment` as the [Minimal API write endpoint](api-feature-slices.md#example-of-a-write-endpoint). This single-tenant example assumes the queue grants send access only to producers authorized to cancel any shipment. The listener accepts a decoded message and resolves the handler in a scope for the delivery.
+`Worker/Shipping/CancelShipmentListener.cs` calls the same `CancelShipment` as the [Minimal API write endpoint](api-feature-slices.md#example-of-a-write-endpoint). This single-tenant example assumes the queue grants send access only to producers authorized to cancel any shipment. The listener accepts a decoded message and resolves the handler in a scope for the delivery.
 
 ```csharp
 public sealed record CancelShipmentMessage(Guid ShipmentId);

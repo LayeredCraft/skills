@@ -66,6 +66,7 @@ The organization's default approach to C# 15+ application development. Use ASP.N
 - Organizes code by business area and adds project boundaries as the application needs them
 - Covers domain-owned rules, union outcomes, inline EF Core, and shared integration test fixtures
 - Includes code and layout examples for Minimal APIs, workers, and event listeners
+- Includes an application checklist for loading the skill, enforcing architecture rules in CI, and recording decisions in PRs. [Skill compliance](skills/modern-dotnet/references/architecture/skill-compliance.md)
 - Install with `npx skills add https://github.com/LayeredCraft/skills --skill modern-dotnet`
 
 ### `zensical-site`

@@ -11,7 +11,9 @@
 
 ## Choose the outcome shape
 
-Use C# 15 unions to model the outcomes the caller can act on. Name cases in business terms. An absent shipment is an expected state. An endpoint can map it to HTTP 404 without treating absence as a failure inside the application.
+Use C# 15 unions to model the outcomes the caller can act on. `net11.0` defaults to C# 15 with the .NET 11 SDK, so unions need no `LangVersion` override or preview flag. Check `global.json` and any inherited `LangVersion` before changing an existing project. When replacing an internal record hierarchy, preserve the case payloads and public HTTP responses. Name cases in business terms. An absent shipment is an expected state and can map to HTTP 404. [C# 15 language defaults](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15).
+
+On an older target, keep the app's existing typed outcomes. For a new operation without a local convention, use named cases in a record hierarchy or the app's existing Result type. Keep the same inline mapping at the entry point.
 
 | Shape                                                           | Use it for                                              |
 | --------------------------------------------------------------- | ------------------------------------------------------- |

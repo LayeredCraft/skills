@@ -10,6 +10,7 @@
 - [Registration by project](#registration-by-project)
 - [Set and bind configuration](#set-and-bind-configuration)
 - [Choose the options lifetime](#choose-the-options-lifetime)
+- [Publish live rule snapshots](#publish-live-rule-snapshots)
 - [Verify trimming and Native AOT](#verify-trimming-and-native-aot)
 
 ## Keep startup focused on composition
@@ -49,7 +50,7 @@ app.Run();
 
 ## Registration by project
 
-When Application and Infrastructure are separate, Application registers its handlers and Infrastructure registers its providers and adapters. The host supplies deployment settings and calls both methods. A large project can group registrations by business area. Name methods for what they add, such as `AddShippingInfrastructure` or `AddApiAuthentication`.
+When Application and Infrastructure are separate, put each handler registration inside an Application-owned registration method. Infrastructure registers its providers and adapters. The host supplies deployment settings and calls both methods. Any HTTP registration methods should follow the rules for [validation metadata across assemblies](../delivery/request-validation.md#register-validation-in-the-assembly-that-provides-metadata). A large project can group registrations by business area. Name methods for what they add, such as `AddShippingInfrastructure` or `AddApiAuthentication`.
 
 ```csharp
 // Program.cs
@@ -152,6 +153,14 @@ Use `Payments__BaseUrl` for the environment-variable form of `Payments:BaseUrl`.
 | A singleton needs to read updated values   | `IOptionsMonitor<T>`  |
 
 Read `IOptionsMonitor<T>.CurrentValue` at the point of use when reload matters. Reload depends on the configuration provider.
+
+## Publish live rule snapshots
+
+Initialize a singleton from a complete, validated, immutable snapshot when many requests or worker operations need the same live state. Build and validate a replacement separately, then publish the whole reference with `Interlocked.Exchange` and read it with `Volatile.Read`. Each operation captures one snapshot and uses it throughout. Keep scoped provider dependencies in a refresh scope and store only immutable data in the singleton.
+
+Serialize refreshes, or compare and publish monotonic revisions under a lock or in a compare-and-swap loop. A separate revision check followed by an unconditional exchange can overwrite newer state. Load from the durable source during startup and refresh after committed writes or on the agreed interval. A failed reload keeps the last valid snapshot. Record reload failures and snapshot age, and define how long stale data can serve traffic. In a multi-instance app, use the durable revision to converge across instances. Test initial load, a failed refresh, an older revision arriving late, and concurrent reads during a swap. See [readiness probes](../delivery/api-feature-slices.md#expose-private-routes-and-health-probes) for startup and staleness.
+
+Define what an update response promises. By default, success means the write committed, and readers can see the previous revision until refresh. After a successful commit, a failed refresh keeps the last good snapshot and uses the existing refresh retry or polling path. Retrying refresh must leave the write alone. If the API promises visibility, define where the revision must be active. Return pending after a durable handoff and expose a way to check its status, or confirm the promised visibility before responding with success. Test a successful commit followed by a failed refresh, then verify the new revision becomes visible without repeating the write.
 
 ## Verify trimming and Native AOT
 

@@ -5,6 +5,7 @@
 ## Contents
 
 - [Choose the host](#choose-the-host)
+- [Register and start worker services](#register-and-start-worker-services)
 - [Example of a scoped worker](#example-of-a-scoped-worker)
 - [Handle failures and verify behavior](#handle-failures-and-verify-behavior)
 - [Example of an in-process event pipeline](#example-of-an-in-process-event-pipeline)
@@ -16,6 +17,20 @@ Treat a scheduled job, polling worker, or CLI command as an entry point. Transla
 - Use a run-once executable when an external scheduler starts the job. Pass the logical processing window when a retry needs to process the same work. Define overlap and catch-up behavior with the scheduler.
 - Use `BackgroundService` for a long-running loop in a .NET host. Registering with `AddHostedService` gives the worker a singleton lifetime. Resolve the handler and context inside a scope for each independent run or work item. Give parallel operations separate contexts.
 - A CLI owns arguments, output, and exit codes. It can use the same handler as a scheduled job when both execute the same operation.
+
+## Register and start worker services
+
+Use `AddHostedService<T>()` in the executable that runs the service. An `Api` project can register it on `WebApplicationBuilder.Services`. In a separate `Worker` project, show Generic Host composition in its own `Program.cs`. [Entry-point projects](../architecture/code-placement.md#name-entry-point-projects).
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddBillingApplication();
+builder.Services.AddBillingInfrastructure(builder.Configuration);
+builder.Services.AddHostedService<BillingWorker>();
+await builder.Build().RunAsync();
+```
+
+Use `BackgroundService` for a long-running loop and `IHostedService` for explicit startup and shutdown work. On .NET 10 and later, `BackgroundService.ExecuteAsync` runs in the background from the beginning. If initialization must finish before processing or serving traffic, coordinate it explicitly. Await a preflight before starting the Generic Host, gate dependent work on completion, or expose readiness when the instance can start while it initializes. [BackgroundService startup change](https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/10.0/backgroundservice-executeasync-task).
 
 ## Example of a scoped worker
 
@@ -40,7 +55,7 @@ public sealed class BillingWorker(IServiceScopeFactory scopes) : BackgroundServi
 
 This loop runs one operation at a time. Unexpected failures reach the host. Choose backoff and retry only for work that can safely repeat. Keep permanent failures visible. Use a checkpoint when restarting a long or multi-step job would otherwise lose progress or repeat effects. For an external call, use the provider's idempotency support when available and reconcile an unknown outcome before repeating the effect.
 
-Keep a small worker in the existing host if its lifecycle and resource needs fit. Deploy it separately when scaling, ownership, or failure isolation requires it. Use a controllable trigger in component tests and a real database for persistence behavior. [.NET worker services](https://learn.microsoft.com/en-us/dotnet/core/extensions/workers), [Scoped hosted services](https://learn.microsoft.com/en-us/dotnet/core/extensions/scoped-service).
+Use a controllable trigger in component tests and a real database for persistence behavior. [.NET worker services](https://learn.microsoft.com/en-us/dotnet/core/extensions/workers), [Scoped hosted services](https://learn.microsoft.com/en-us/dotnet/core/extensions/scoped-service).
 
 ## Example of an in-process event pipeline
 

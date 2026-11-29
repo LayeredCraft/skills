@@ -5,6 +5,7 @@
 ## Contents
 
 - [Choose the smallest boundary that fits](#choose-the-smallest-boundary-that-fits)
+- [Name entry-point projects](#name-entry-point-projects)
 - [Folder examples](#folder-examples)
 - [Name files and types for the operation](#name-files-and-types-for-the-operation)
 - [Give logic an owner](#give-logic-an-owner)
@@ -25,6 +26,18 @@ Start with sibling files. Give a large operation its own folder if several relat
 
 With separate projects, Application references Domain. Infrastructure implements contracts owned by Application and can reference Domain. The host wires Application and Infrastructure together. Domain stays independent of transport and persistence. If Application sits in an API project and Infrastructure must implement an API-owned interface, check the references before wiring both projects together. Keep the implementation in the host or give the contract an independent Application project when needed.
 
+Keep Application independent of hosts, HTTP and message types, Infrastructure, and concrete provider implementations. An Application-owned context interface can use EF Core when the project deliberately permits it. Enforce dependency rules for layered projects with [architecture checks](skill-compliance.md#check-architecture-in-ci).
+
+## Name entry-point projects
+
+When both executables exist, name them `MyApp.Api` and `MyApp.Worker`. `Api` owns HTTP routing, middleware, and wire contracts. `Worker` owns background triggers such as polling, scheduled runs, and broker delivery. Each has its own `Program.cs` and references Application and the Infrastructure it needs. Keep project references between the two executables out of the solution. A handler both can call belongs in Application. Infrastructure owns the database, broker, and external clients those operations use.
+
+Keep short, low-volume jobs in `Api` when they can share its resources, replica count, and lifecycle. In that layout, `Api` registers the hosted services it runs. Use a separate `Worker` when it needs independent deployment, scaling, or failure isolation. One `Worker` can run several jobs and consumers. Split it further only for a concrete deployment or runtime need. Keep business folders shallow and group triggers under `Workers` or `Consumers` when it helps readers find them.
+
+If both executables need to reuse the same trigger implementations, put them in a non-executable `BackgroundProcessing` project. Each process explicitly registers the jobs it owns. Allow multiple replicas to run the same job only when the work can safely overlap or the replicas coordinate ownership. When moving a job between executables, stop it in the old process before enabling it in the new one if overlap is unsafe. Decide how it catches up after the cutover. [ASP.NET Core hosted services](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services).
+
+An optional Aspire `AppHost` can start the separate `Api` and `Worker` processes together during development. Keep startup and service registration for each process in its own `Program.cs`. [Aspire AppHost](https://aspire.dev/get-started/app-host/).
+
 ## Folder examples
 
 A small Minimal API can keep an endpoint and its handler together. Put the domain rule in the type that owns the state.
@@ -39,23 +52,25 @@ Shipping.Api/
     ShippingDbContext.cs
 ```
 
-When an endpoint and a listener share an operation in one host, split the files while keeping them in one project.
+When an endpoint and a listener share a process, keep the executable named `Api` and give each trigger its own file.
 
 ```text
-Shipping.Host/
+Shipping.Api/
   Program.cs
-  Api/Shipping/ShipOrderEndpoint.cs
-  Listener/Shipping/ShipOrderListener.cs
+  Shipping/ShipOrderEndpoint.cs
+  Shipping/ShipOrderListener.cs
   Application/Shipping/ShipOrder.cs
   Domain/Shipping/Shipment.cs
   Infrastructure/Shipping/ShippingDbContext.cs
 ```
 
-A larger application can enforce its boundaries with projects. Each host maps its own request and calls the same operation.
+With separate executables, each entry point maps its own input and calls the shared operation.
 
 ```text
+Warehouse.Api/Program.cs
 Warehouse.Api/Shipping/ShipOrderEndpoint.cs
-Warehouse.Listener/Shipping/ShipOrderListener.cs
+Warehouse.Worker/Program.cs
+Warehouse.Worker/Shipping/ShipOrderListener.cs
 Warehouse.Application/Shipping/ShipOrder.cs
 Warehouse.Application/Shipping/IShippingDbContext.cs
 Warehouse.Domain/Shipping/Shipment.cs
@@ -77,7 +92,9 @@ Keep established names when extending an existing area. Use these defaults where
 | HTTP and message adapters      | `CancelShipmentEndpoint.cs` and `CancelShipmentListener.cs` when they have their own files.                                                         | Split by entry point. Keep each adapter's wire input beside it.                                                            |
 | Operation-local DTO or outcome | Keep cases named for what they mean, such as `ShipmentNotFound`, beside the operation.                                                              | Move a type to its owner when it becomes a separately versioned contract or a stable concept shared by several operations. |
 
-For example, adding SQS to a colocated `Shipping/CancelShipment.cs` creates two adapters and moves the handler to `Application/Shipping/CancelShipment.cs`. The domain stays in its current place. Use the same business operation name across all three files.
+For example, a management API with list, create, and update routes can use `Management/Rules/ListRulesEndpoint.cs`, `CreateRuleEndpoint.cs`, and `UpdateRuleEndpoint.cs` under the same folder. Keep shared route prefixes, policies, and calls to map each route in the group file. Keep request DTOs and HTTP mappings with the operation that owns them.
+
+Adding SQS to a colocated `Shipping/CancelShipment.cs` creates two adapters and moves the handler to `Application/Shipping/CancelShipment.cs`. Use the same business operation name across all three files.
 
 ## Give logic an owner
 

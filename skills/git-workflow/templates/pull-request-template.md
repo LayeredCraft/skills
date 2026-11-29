@@ -22,6 +22,8 @@ ______________________________________________________________________
 - Manual verification performed:
 - Edge cases checked:
 
+<!-- For C#/.NET application changes, record when you loaded modern-dotnet, the references checked, and deliberate deviations with reasons. Write None when there were no deviations. If the application requires the skill and it was missed before editing, record the completed diff recheck before review approval. -->
+
 ______________________________________________________________________
 
 ## ⚠️ Breaking Changes (Optional)

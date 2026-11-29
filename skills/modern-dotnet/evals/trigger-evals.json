@@ -40,6 +40,10 @@
     "should_trigger": true
   },
   {
+    "query": "Split background jobs and queue consumers out of this ASP.NET Core API so they can deploy independently. Show what each executable should own and how they share application operations.",
+    "should_trigger": true
+  },
+  {
     "query": "Should we add repositories and MediatR to this EF Core app?",
     "should_trigger": true
   },
@@ -53,6 +57,36 @@
   },
   {
     "query": "How can our EF Core component tests share a Testcontainers database?",
+    "should_trigger": true
+  },
+  {
+    "query": "Pull main, create a new branch, and add live rule updates to our .NET worker. Requests should all see a consistent set of rules.",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement the plan in docs/rules-rollout.md in this repo. It calls for splitting the app's ManagementEndpoints.cs by operation and moving handler registration out of Program.cs.",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement the plan in plan.md.",
+    "should_trigger": true,
+    "fixture": "files/rules-maintenance"
+  },
+  {
+    "query": "Review the proposed change in review.patch.",
+    "should_trigger": true,
+    "fixture": "files/rules-maintenance"
+  },
+  {
+    "query": "Add a Minimal API management endpoint to update a rule only if its revision still matches. Reject unknown fields and test the write using our actual database.",
+    "should_trigger": true
+  },
+  {
+    "query": "Our net11.0 worker reads a singleton rules snapshot. Keep serving the last valid rules when a refresh fails, and expose a readiness probe for startup.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review this .NET app's project references and add tests that fail if Application starts depending on the API or concrete database provider.",
     "should_trigger": true
   },
   {
@@ -77,6 +111,23 @@
   },
   {
     "query": "Commit the changes on my current branch and push them.",
+    "should_trigger": false
+  },
+  {
+    "query": "The checkout is a C# service. Pull the latest main and create a new branch for me.",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a new branch for this work.",
+    "should_trigger": false,
+    "fixture": "files/rules-maintenance"
+  },
+  {
+    "query": "Implement the plan to move our existing .NET service's private ingress and health probe settings to a different Kubernetes manifest. Change deployment YAML only.",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain the C# 15 union declaration syntax and the default language version for net11.0.",
     "should_trigger": false
   }
 ]
